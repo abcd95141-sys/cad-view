@@ -1,4 +1,4 @@
-const BUILD = '14', VER = 5, $ = i => document.getElementById(i);
+const BUILD = '15', VER = 5, $ = i => document.getElementById(i);
 const el = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c.filter(x => x != null)); return e; };
 const store = { get: k => { try { return JSON.parse(localStorage.getItem('cad.' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('cad.' + k, JSON.stringify(v)); } catch { } } };
 
@@ -14,7 +14,7 @@ const stage = v => store.set('stage', v); // 記下進行到哪一步；若頁�
 function run(msg, move) { // 每次用全新的背景程式，做完就關掉，記憶體立刻還給手機
   return new Promise((ok, no) => {
     const w = new Worker('worker.js?v=' + BUILD, { type: 'module' }), id = ++seq, end = (f, v) => { w.terminate(); f(v); };
-    w.onmessage = ({ data: d }) => { if (d.id !== id) return; if (d.step) { $('step').textContent = d.step + '…'; stage({ ...store.get('stage'), at: d.step }); } else if (d.error) end(no, Error(d.error)); else end(ok, d); };
+    w.onmessage = ({ data: d }) => { if (d.id !== id) return; if (d.step) { $('step').textContent = d.step + '…'; const c = store.get('stage'); if (c?.name) stage({ ...c, at: d.step }); } else if (d.error) end(no, Error(d.error)); else end(ok, d); };
     w.onerror = e => { e.preventDefault?.(); end(no, Error('圖檔太大或格式不支援（' + (e.message || '記憶體不足') + '）')); };
     w.postMessage({ ...msg, id }, move);
   });
